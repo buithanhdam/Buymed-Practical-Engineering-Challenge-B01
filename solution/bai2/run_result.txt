@@ -1,0 +1,57 @@
+Kết quả chạy thực tế — Bài 2 & Bài 3, phiên bản v1 và v2 (Windows, Python 3.12)
+================================================================================
+
+===== PHIÊN BẢN v1 (Bài 2) =====
+
+$ python payment_v1.py ..\..\B01\sample_v1.json
+[{"id": "S1", "automatic_discount": 0, "voucher_discount": 0, "shipping": 30000, "total": 30000}, {"id": "S2", "automatic_discount": 0, "voucher_discount": 0, "shipping": 30000, "total": 30000}, {"id": "S3", "automatic_discount": 0, "voucher_discount": 0, "shipping": 30000, "total": 30001}]
+
+$ python payment_v1.py demo_input_v1.json
+[{"id": "A1", "automatic_discount": 45000, "voucher_discount": 0, "shipping": 40000, "total": 495000}, {"id": "A2", "automatic_discount": 70000, "voucher_discount": 68000, "shipping": 0, "total": 812000}, {"id": "A3", "automatic_discount": 63000, "voucher_discount": 49000, "shipping": 25000, "total": 613000}, {"id": "A4", "error": "INVALID_INPUT"}, {"id": "A5", "error": "INVALID_INPUT"}, {"id": "A6", "error": "INVALID_INPUT"}, {"id": "A7", "error": "INVALID_INPUT"}, {"id": "A8", "error": "INVALID_INPUT"}, {"id": "A9", "automatic_discount": 0, "voucher_discount": 0, "shipping": 1000000000, "total": 1000000000}, {"id": "A10", "automatic_discount": 70000, "voucher_discount": 0, "shipping": 0, "total": 860000}]
+
+$ Get-Content ..\..\B01\sample_v1.json -Raw | python payment_v1.py
+[{"id": "S1", "automatic_discount": 0, "voucher_discount": 0, "shipping": 30000, "total": 30000}, {"id": "S2", "automatic_discount": 0, "voucher_discount": 0, "shipping": 30000, "total": 30000}, {"id": "S3", "automatic_discount": 0, "voucher_discount": 0, "shipping": 30000, "total": 30001}]
+
+===== PHIÊN BẢN v2 (Bài 3) =====
+
+$ python payment_v2.py ..\..\B01\sample_v2.json
+[{"id": "S1", "automatic_discount": 0, "voucher_discount": 0, "shipping": 30000, "total": 30000}, {"id": "S2", "automatic_discount": 0, "voucher_discount": 0, "shipping": 30000, "total": 30000}, {"id": "S3", "automatic_discount": 0, "voucher_discount": 0, "shipping": 30000, "total": 30001}]
+
+$ python payment_v2.py demo_input_v2.json
+[{"id": "E1", "automatic_discount": 0, "voucher_discount": 0, "shipping": 0, "total": 1000000}, {"id": "E2", "automatic_discount": 63000, "voucher_discount": 49000, "shipping": 0, "total": 888000}, {"id": "E3", "error": "INVALID_INPUT"}, {"id": "E4", "error": "INVALID_INPUT"}, {"id": "E5", "automatic_discount": 59850, "voucher_discount": 46550, "shipping": 25000, "total": 618600}, {"id": "E6", "automatic_discount": 0, "voucher_discount": 0, "shipping": 20000, "total": 420000}, {"id": "E7", "automatic_discount": 37890, "voucher_discount": 0, "shipping": 20000, "total": 403110}, {"id": "E8", "automatic_discount": 70000, "voucher_discount": 68000, "shipping": 0, "total": 862000}, {"id": "E9", "error": "INVALID_INPUT"}]
+
+$ Get-Content ..\..\B01\sample_v2.json -Raw | python payment_v2.py
+[{"id": "S1", "automatic_discount": 0, "voucher_discount": 0, "shipping": 30000, "total": 30000}, {"id": "S2", "automatic_discount": 0, "voucher_discount": 0, "shipping": 30000, "total": 30000}, {"id": "S3", "automatic_discount": 0, "voucher_discount": 0, "shipping": 30000, "total": 30001}]
+
+===== KIỂM THỬ TỰ ĐỘNG =====
+
+$ python test_payment_v1.py
+Ran 27 tests in 0.628s
+
+OK
+
+$ python test_payment_v2.py
+Ran 19 tests in 0.011s
+
+OK
+
+================================================================================
+Ghi chú demo_input_v1.json (Bài 2):
+- A1: 500,000 > 420,000 → auto 45,000; giữ phí ship → total 495,000.
+- A2: 950,000 → auto capped 70,000 + voucher 68,000; 950,000 >= 930,000 → miễn phí ship → total 812,000.
+- A3: 700,000 → auto 63,000 + voucher 49,000 (chạm đúng trần 16% = 112,000) → total 613,000.
+- A4: thiếu voucher → INVALID_INPUT. A5: subtotal là boolean → INVALID_INPUT.
+- A6: subtotal số thập phân → INVALID_INPUT. A7: shipping âm → INVALID_INPUT.
+- A8: subtotal 1,000,000,001 > 1 tỷ → INVALID_INPUT.
+- A9: shipping 1,000,000,000 (biên trên hợp lệ) → total 1,000,000,000.
+- A10: trường dư "extra" bị bỏ qua; 930,000 >= 930,000 → miễn phí ship.
+
+Ghi chú demo_input_v2.json (Bài 3):
+- E1: eligible 0 → không có ưu đãi nào, nhưng subtotal 1,000,000 >= 930,000 vẫn miễn phí giao hàng → total 1,000,000 (free-ship xét trên subtotal đầy đủ).
+- E2: mọi ưu đãi tính trên eligible 700,000 → auto 63,000 + voucher 49,000 (chạm đúng trần 16% của eligible = 112,000); free ship → total 888,000.
+- E3: eligible 600,000 > subtotal 500,000 → INVALID_INPUT. E4: thiếu eligible → INVALID_INPUT.
+- E5: eligible 665,000 (vừa đủ ngưỡng voucher) → auto 59,850 + voucher 46,550; giữ phí ship 25,000 → total 618,600.
+- E6: eligible 400,000 <= 420,000 → không giảm; total 420,000.
+- E7: eligible 421,000 → auto 37,890 (floor 9%); total 403,110.
+- E8: eligible 900,000 → auto 70,000 (capped) + voucher full 68,000; free ship → total 862,000.
+- E9: eligible là boolean → INVALID_INPUT.

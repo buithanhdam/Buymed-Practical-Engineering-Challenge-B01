@@ -1,0 +1,12 @@
+[
+  {"id": "A1", "subtotal": 500000, "shipping": 40000, "voucher": false},
+  {"id": "A2", "subtotal": 950000, "shipping": 30000, "voucher": true},
+  {"id": "A3", "subtotal": 700000, "shipping": 25000, "voucher": true},
+  {"id": "A4", "subtotal": 500000, "shipping": 40000},
+  {"id": "A5", "subtotal": true, "shipping": 40000, "voucher": false},
+  {"id": "A6", "subtotal": 500000.5, "shipping": 40000, "voucher": false},
+  {"id": "A7", "subtotal": 500000, "shipping": -1, "voucher": false},
+  {"id": "A8", "subtotal": 1000000001, "shipping": 0, "voucher": false},
+  {"id": "A9", "subtotal": 0, "shipping": 1000000000, "voucher": false},
+  {"id": "A10", "extra": "ignored", "subtotal": 930000, "shipping": 5000, "voucher": false}
+]
